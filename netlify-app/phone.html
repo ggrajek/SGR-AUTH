@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SGR-AUTH Phone Approval</title>
+  <style>
+    body{font-family:Arial,sans-serif;background:#f4f4f4;margin:0;padding:24px;text-align:center;color:#111}
+    .card{max-width:480px;margin:30px auto;background:white;padding:36px 24px;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+    input{width:90%;font-size:18px;padding:14px;margin:14px 0;border:1px solid #aaa;border-radius:8px;text-align:center}
+    button{font-size:20px;font-weight:bold;padding:15px 30px;margin:10px;border-radius:8px;border:1px solid #777;cursor:pointer}
+    .status{margin-top:20px;font-size:18px}.small{font-size:13px;color:#666}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>SGR-AUTH</h1>
+    <h2>Phone Approval</h2>
+    <p>Enter the challenge ID shown on the PC.</p>
+    <input id="id" autocomplete="off" placeholder="Challenge ID">
+    <br>
+    <button onclick="approve()">APPROVE</button>
+    <button onclick="deny()">DENY</button>
+    <div id="status" class="status"></div>
+    <p class="small">v0.1 prototype — no biometrics yet.</p>
+  </div>
+<script>
+async function setDecision(decision){
+  const id=document.getElementById('id').value.trim();
+  if(!id){document.getElementById('status').textContent='Enter the challenge ID first.';return;}
+  const r=await fetch('/.netlify/functions/approve-challenge',{
+    method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id,decision})
+  });
+  const data=await r.json().catch(()=>({}));
+  document.getElementById('status').textContent = r.ok ? ('Challenge '+decision.toUpperCase()) : (data.error || 'Request failed');
+}
+function approve(){setDecision('approved')}
+function deny(){setDecision('denied')}
+</script>
+</body>
+</html>
